@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>家族稱謂大探險 - 我們都是一家人！</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f7f3eb;
+        }
+
+        /* 泰雅族傳統編織菱形紋背景紋路 */
+        .atayal-pattern {
+            background-color: #ffffff;
+            background-image: linear-gradient(135deg, #8b0000 25%, transparent 25%), 
+                              linear-gradient(225deg, #8b0000 25%, transparent 25%), 
+                              linear-gradient(45deg, #8b0000 25%, transparent 25%), 
+                              linear-gradient(315deg, #8b0000 25%, #ffffff 25%);
+            background-position: 10px 0, 10px 0, 0 0, 0 0;
+            background-size: 20px 20px;
+            background-repeat: repeat;
+            opacity: 0.08;
+        }
+
+        /* 祖靈之眼編織邊框 */
+        .atayal-border {
+            border-image: repeating-linear-gradient(45deg, #b91c1c, #b91c1c 10px, #000000 10px, #000000 20px, #ffffff 20px, #ffffff 30px) 15;
+            border-width: 6px;
+            border-style: solid;
+        }
+
+        /* 卡片翻轉、彈跳等可愛動畫 */
+        @keyframes bounce-subtle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-bounce-subtle {
+            animation: bounce-subtle 2s infinite ease-in-out;
+        }
+
+        .correct-pulse {
+            animation: correct-flash 0.5s ease-out;
+        }
+        @keyframes correct-flash {
+            0% { background-color: rgba(34, 197, 94, 0.2); }
+            100% { background-color: transparent; }
+        }
+
+        .wrong-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-4 bg-[#fbf9f5] relative overflow-x-hidden select-none">
+
+    <!-- 紋理背景層 -->
+    <div class="absolute inset-0 atayal-pattern pointer-events-none z-0"></div>
+
+    <!-- 遊戲主容器 -->
+    <div class="w-full max-w-4xl bg-white rounded-3xl shadow-2xl relative z-10 overflow-hidden atayal-border flex flex-col my-auto">
+        
+        <!-- 頂部標題列 -->
+        <header class="bg-[#991b1b] text-white p-4 flex flex-col sm:flex-row items-center justify-between border-b-4 border-black gap-2">
+            <div class="flex items-center gap-3">
+                <!-- 傳統菱形圖騰 SVG -->
+                <svg class="w-8 h-8 text-yellow-400" viewBox="0 0 100 100" fill="currentColor">
+                    <polygon points="50,5 95,50 50,95 5,50" />
+                    <polygon points="50,20 80,50 50,80 20,50" fill="#991b1b" />
+                    <polygon points="50,35 65,50 50,65 35,50" fill="currentColor" />
+                </svg>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-wider">家族稱謂大探險！</h1>
+                    <p class="text-xs text-yellow-200">我們都是親愛的一家人 🧡</p>
+                </div>
+            </div>
+            <!-- 進度條 -->
+            <div class="flex items-center gap-2 w-full sm:w-auto mt-2 sm:mt-0">
+                <span class="text-xs font-bold whitespace-nowrap" id="current-stage-text">關卡載入中</span>
+                <div class="w-32 sm:w-48 bg-red-950 rounded-full h-3 overflow-hidden p-0.5 border border-black">
+                    <div id="progress-bar" class="bg-yellow-400 h-full rounded-full transition-all duration-500 w-0"></div>
+                </div>
+                <span id="score-display" class="bg-black text-yellow-400 px-3 py-1 rounded-full text-sm font-black border border-yellow-400">得分: 0</span>
+            </div>
+        </header>
+
+        <!-- 遊戲主畫面區域 -->
+        <main class="p-4 sm:p-6 flex-grow flex flex-col justify-center min-h-[460px] relative" id="game-canvas">
+            
+            <!-- 1. 開始畫面 (Start Screen) -->
+            <div id="screen-start" class="flex flex-col items-center text-center py-6">
+                <div class="animate-bounce-subtle mb-4">
+                    <div class="inline-flex bg-red-100 text-red-700 p-4 rounded-full border-4 border-red-700 shadow-md">
+                        <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                    </div>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black text-gray-800 mb-2">因婚姻產生的家族稱謂</h2>
+                <p class="text-sm sm:text-base text-gray-600 max-w-lg mb-6 leading-relaxed">
+                    小朋友！你知道除了爸爸媽媽，其他親戚是怎麼成為我們家人的嗎？<br>
+                    讓我們透過有趣的挑戰，認識<span class="text-red-700 font-bold">「姻親關係」</span>與溫暖的<span class="text-red-700 font-bold">「泰雅族家族文化」</span>吧！
+                </p>
+                <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 mb-6 max-w-md text-left text-xs sm:text-sm text-amber-900">
+                    <p class="font-bold mb-1">💡 探險提示：</p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><strong>血緣關係</strong>：生來就跟我們有直接血液相連的家人。</li>
+                        <li><strong>姻親關係</strong>：因為結婚（婚姻）而加入我們家族的成員。</li>
+                        <li><strong>泰雅稱謂</strong>：不分內外、非常親密的大家庭稱呼智慧。</li>
+                    </ul>
+                </div>
+                <button onclick="startGame()" class="bg-red-700 hover:bg-red-800 text-white font-black text-lg sm:text-xl py-4 px-10 rounded-2xl shadow-lg border-b-4 border-red-950 active:translate-y-1 active:border-b-0 transition-all tracking-wider">
+                    開始探險之旅 ➔
+                </button>
+            </div>
+
+            <!-- 2. 關卡一：血緣與姻親分類 (Level 1: Classification) -->
+            <div id="screen-level1" class="hidden flex flex-col">
+                <div class="text-center mb-4">
+                    <span class="bg-red-100 text-red-800 text-xs sm:text-sm font-bold px-3 py-1 rounded-full border border-red-200">第一關：尋找姻親超能隊員</span>
+                    <h3 class="text-lg sm:text-xl font-bold text-gray-800 mt-2">請幫親戚卡片分類到正確的家！</h3>
+                    <p class="text-xs sm:text-sm text-gray-500 mt-1">點選卡片，再點選下方的「血緣關係」或「姻親關係」盒子</p>
+                </div>
+
+                <!-- 卡片展示區 -->
+                <div class="flex justify-center items-center min-h-[140px] mb-6 relative">
+                    <div id="l1-card-container" class="w-full max-w-xs transition-transform duration-300">
+                        <!-- 動態生成單張卡片 -->
+                    </div>
+                </div>
+
+                <!-- 兩個分類盒子 -->
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- 血緣盒子 -->
+                    <button onclick="classifyL1('blood')" class="bg-blue-50 hover:bg-blue-100 border-3 border-blue-400 hover:border-blue-500 rounded-2xl p-4 flex flex-col items-center justify-center transition-all shadow-md active:scale-95 group">
+                        <span class="text-3xl sm:text-4xl group-hover:scale-110 transition-transform">🩸</span>
+                        <span class="text-base sm:text-lg font-black text-blue-900 mt-2">血緣關係</span>
+                        <span class="text-[10px] sm:text-xs text-blue-600 mt-1">直接血脈相連的家人</span>
+                    </button>
+                    <!-- 姻親盒子 -->
+                    <button onclick="classifyL1('marriage')" class="bg-red-50 hover:bg-red-100 border-3 border-red-400 hover:border-red-500 rounded-2xl p-4 flex flex-col items-center justify-center transition-all shadow-md active:scale-95 group">
+                        <span class="text-3xl sm:text-4xl group-hover:scale-110 transition-transform">💍</span>
+                        <span class="text-base sm:text-lg font-black text-red-900 mt-2">姻親關係</span>
+                        <span class="text-[10px] sm:text-xs text-red-600 mt-1">因婚姻加入的溫暖家人</span>
+                    </button>
+                </div>
+
+                <!-- 底部姻親小百科 -->
+                <div id="l1-feedback-tip" class="mt-4 p-2 bg-yellow-50 text-yellow-900 rounded-lg text-center text-xs border border-yellow-200 invisible">
+                    提示訊息佔位
+                </div>
+            </div>
+
+            <!-- 3. 關卡二：泰雅語大連線 (Level 2: Atayal Matching) -->
+            <div id="screen-level2" class="hidden flex flex-col">
+                <div class="text-center mb-4">
+                    <span class="bg-red-100 text-red-800 text-xs sm:text-sm font-bold px-3 py-1 rounded-full border border-red-200">第二關：泰雅族語對對碰！</span>
+                    <h3 class="text-lg sm:text-xl font-bold text-gray-800 mt-2">泰雅族人怎麼稱呼家人呢？</h3>
+                    <p class="text-xs sm:text-sm text-gray-500 mt-1">點選左邊的「泰雅語」，再點選右邊對應的「中文關係」，連成一對！</p>
+                </div>
+
+                <!-- 連連看卡片區域 -->
+                <div class="grid grid-cols-2 gap-4 max-w-2xl mx-auto my-auto py-2">
+                    <!-- 左欄：泰雅語 -->
+                    <div class="flex flex-col gap-3" id="l2-left-col">
+                        <!-- 動態生成 -->
+                    </div>
+                    <!-- 右欄：中文意思 -->
+                    <div class="flex flex-col gap-3" id="l2-right-col">
+                        <!-- 動態生成 -->
+                    </div>
+                </div>
+
+                <!-- 泰雅語文化叮嚀 -->
+                <div class="mt-6 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-900 flex items-start gap-2">
+                    <span class="text-base">💡</span>
+                    <p class="leading-relaxed">
+                        <strong>泰雅智慧：</strong>傳統泰雅稱謂中，外公外婆和爺爺奶奶都叫 <span class="font-bold underline">yatas</span> 和 <span class="font-bold underline">yaki'</span> 喔！因為大家都是最親密的家人，不需要分「內」與「外」！
+                    </p>
+                </div>
+            </div>
+
+            <!-- 4. 關卡三：家族智慧問答 (Level 3: Trivia Quiz) -->
+            <div id="screen-level3" class="hidden flex flex-col">
+                <div class="text-center mb-4">
+                    <span class="bg-red-100 text-red-800 text-xs sm:text-sm font-bold px-3 py-1 rounded-full border border-red-200">第三關：家族智慧大考驗</span>
+                    <h3 class="text-lg sm:text-xl font-bold text-gray-800 mt-2" id="l3-question-text">載入題目中...</h3>
+                </div>
+
+                <!-- 題目選項按鈕 -->
+                <div class="flex flex-col gap-3 max-w-xl mx-auto w-full my-auto" id="l3-options-container">
+                    <!-- 動態生成選項 -->
+                </div>
+
+                <!-- 每題解析面板 -->
+                <div id="l3-explanation" class="hidden mt-4 p-4 bg-amber-50 border-2 border-amber-200 rounded-xl text-xs sm:text-sm text-amber-900">
+                    <p class="font-bold text-red-800 mb-1" id="l3-explanation-title">🎉 答對了！</p>
+                    <p id="l3-explanation-text">詳細解析內容...</p>
+                    <button onclick="nextL3Question()" class="mt-3 bg-red-700 hover:bg-red-800 text-white font-bold py-1.5 px-4 rounded-lg float-right text-xs">
+                        下一題 ➔
+                    </button>
+                    <div class="clear-both"></div>
+                </div>
+            </div>
+
+            <!-- 5. 遊戲結束/結算畫面 (End/Victory Screen) -->
+            <div id="screen-end" class="hidden flex flex-col items-center text-center py-6">
+                <!-- 勳章 SVG -->
+                <div class="w-24 h-24 text-yellow-500 animate-bounce-subtle mb-4">
+                    <svg viewBox="0 0 100 100" fill="currentColor">
+                        <polygon points="50,0 63,35 100,35 70,57 82,95 50,75 18,95 30,57 0,35 37,35" />
+                        <circle cx="50" cy="48" r="18" fill="#991b1b" />
+                        <text x="50" y="54" font-family="sans-serif" font-size="16" font-weight="bold" fill="white" text-anchor="middle">👑</text>
+                    </svg>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black text-gray-800 mb-2">🎉 恭喜完成家族大探險！</h2>
+                <p class="text-base sm:text-lg text-red-700 font-bold mb-4">你獲得了「家族智慧大使」榮譽稱號！</p>
+                
+                <!-- 成績報告 -->
+                <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 mb-6 w-full max-w-sm">
+                    <div class="grid grid-cols-2 gap-2 text-sm text-gray-600">
+                        <div class="text-right">最終得分：</div>
+                        <div class="text-left font-bold text-red-700 text-lg" id="end-score">0 分</div>
+                        <div class="text-right">答對率：</div>
+                        <div class="text-left font-bold text-gray-800" id="end-accuracy">100%</div>
+                        <div class="text-right">獲得勳章：</div>
+                        <div class="text-left font-bold text-yellow-600">🥇 泰雅黃金勳章</div>
+                    </div>
+                </div>
+
+                <!-- 學習收穫總結 -->
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 text-left text-xs sm:text-sm text-amber-900 max-w-md">
+                    <p class="font-bold mb-1">💡 今天的學習小筆記：</p>
+                    <p class="leading-relaxed">
+                        1. <strong>姻親關係</strong>（如姑丈、嬸嬸）雖然沒有直接血緣，但因為婚姻而成為相親相愛的一家人，讓家族更壯大！<br>
+                        2. <strong>泰雅族稱謂</strong>展現了溫暖的「大一統」精神，不區分內外祖父母、叔姨舅姑，反映了「大家都是一家人」的和諧觀念。
+                    </p>
+                </div>
+
+                <button onclick="resetGame()" class="bg-black hover:bg-gray-800 text-white font-black text-base py-3.5 px-8 rounded-xl shadow-md border-b-4 border-gray-950 active:translate-y-1 active:border-b-0 transition-all">
+                    再玩一次 ↺
+                </button>
+            </div>
+
+        </main>
+
+        <!-- 底部裝飾條與版權 -->
+        <footer class="bg-black text-gray-400 py-2.5 px-4 text-center text-[10px] sm:text-xs flex flex-col sm:flex-row justify-between items-center gap-1 border-t-2 border-red-700 z-10">
+            <div class="flex items-center gap-1">
+                <span class="text-red-600">◆◇◆◇◆◇◆</span>
+                <span class="text-white font-bold">泰雅文化與家庭教育整合教材</span>
+                <span class="text-red-600">◆◇◆◇◆◇◆</span>
+            </div>
+            <div>適合中年級（三、四年級）自主學習或堂上互動</div>
+        </footer>
+    </div>
+
+    <!-- 自定義對話框 (替代瀏覽器原生 Alert，不阻斷 iframe) -->
+    <div id="custom-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-6 text-center shadow-2xl border-4 border-[#991b1b]">
+            <span id="modal-icon" class="text-4xl block mb-2">🎉</span>
+            <h4 id="modal-title" class="text-lg font-black text-gray-800 mb-2">標題</h4>
+            <p id="modal-message" class="text-xs sm:text-sm text-gray-600 mb-4">訊息內容</p>
+            <button onclick="closeModal()" class="w-full bg-[#991b1b] text-white py-2 rounded-xl font-bold hover:bg-red-800 transition-colors">
+                我知道了
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript 遊戲邏輯 -->
+    <script>
+        // 1. Web Audio 音效產生器 (免外加資源，100% 穩定發聲)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(type) {
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.1);
+                } else if (type === 'correct') {
+                    // 答對：和諧的雙音
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+                    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.3);
+                } else if (type === 'wrong') {
+                    // 答錯：低沉沮喪音
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.25);
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.3);
+                } else if (type === 'complete') {
+                    // 關卡完成：歡樂琶音
+                    const now = audioCtx.currentTime;
+                    const freqs = [261.63, 329.63, 392.00, 523.25, 659.25, 1046.50];
+                    freqs.forEach((f, i) => {
+                        const noteOsc = audioCtx.createOscillator();
+                        const noteGain = audioCtx.createGain();
+                        noteOsc.connect(noteGain);
+                        noteGain.connect(audioCtx.destination);
+                        
+                        noteOsc.frequency.setValueAtTime(f, now + i * 0.08);
+                        noteGain.gain.setValueAtTime(0.08, now + i * 0.08);
+                        noteGain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.08 + 0.3);
+                        noteOsc.start(now + i * 0.08);
+                        noteOsc.stop(now + i * 0.08 + 0.3);
+                    });
+                }
+            } catch (e) {
+                console.log("Audio not supported or needs user click interaction first.", e);
+            }
+        }
+
+        // 2. 遊戲狀態與數據
+        let score = 0;
+        let currentStage = 0; // 0: Start, 1: Level1, 2: Level2, 3: Level3, 4: End
+        let accuracyStats = { totalAsked: 0, correctCount: 0 };
+
+        // 關卡一題目：血緣與姻親分類 (根據圖片一內容)
+        const level1Data = [
+            { name: "姑丈", type: "marriage", relation: "姑姑的老公", hint: "因為他娶了姑姑，和我們有了婚姻關係，所以是姻親家人！" },
+            { name: "叔叔", type: "blood", relation: "爸爸的弟弟", hint: "叔叔和爸爸是親兄弟，跟我們有直接的血緣關係！" },
+            { name: "伯母", type: "marriage", relation: "伯伯的老婆", hint: "伯母是因為和伯伯結婚而加入大家庭的，所以是姻親家人！" },
+            { name: "阿姨", type: "blood", relation: "媽媽的姊妹", hint: "阿姨和媽媽是親姊妹，跟我們有共同的血緣！" },
+            { name: "舅媽", type: "marriage", relation: "舅舅的老婆", hint: "舅媽和我們沒有直接血緣，但因為和舅舅結婚成為我們深愛的家人！" },
+            { name: "堂哥", type: "blood", relation: "伯叔的兒子", hint: "堂哥跟我們在同一個血緣大家族裡，有相同的祖父母！" },
+            { name: "姨丈", type: "marriage", relation: "阿姨的老公", hint: "姨丈是因為和阿姨結婚而成為我們的姨丈，屬於姻親家人！" },
+            { name: "嬸嬸", type: "marriage", relation: "叔叔的老婆", hint: "嬸嬸是因為跟叔叔結婚，透過婚姻加入我們大家庭的！" }
+        ];
+        let l1Index = 0;
+        let l1Shuffled = [];
+
+        // 關卡二題目：泰雅語大連線 (根據圖片二內容)
+        const level2Data = [
+            { id: "a", atayal: "yaba' ＆ yaya'", chinese: "爸爸與媽媽", desc: "最辛苦拉拔我們長大的人！" },
+            { id: "b", atayal: "yatas ＆ yaki'", chinese: "爺爺/外公 與 奶奶/外婆", desc: "泰雅族不分內外，這兩個字通稱兩邊的祖父母喔！" },
+            { id: "c", atayal: "mama", chinese: "叔叔、伯伯、舅舅、姨丈", desc: "所有跟爸爸同輩的男性長輩，在泰雅傳統中都像爸爸一樣親近！" },
+            { id: "d", atayal: "yata'", chinese: "姑姑、阿姨、嬸嬸、舅媽", desc: "所有跟媽媽同輩的女性長輩，都像媽媽一樣溫暖！" },
+            { id: "e", atayal: "mtswe;", chinese: "兄弟姊妹", desc: "和我們在同一輩分，一起長大的親密手足！" }
+        ];
+        let l2SelectedLeft = null;
+        let l2SelectedRight = null;
+        let l2MatchedCount = 0;
+
+        // 關卡三題目：家族智慧王 (根據圖片二、三教學補充點)
+        const level3Questions = [
+            {
+                q: "當「男生的老婆們」因為彼此先生的兄弟關係相聚，她們之間稱為什麼關係？ (提示：圖片一底部的補充喔！)",
+                options: [
+                    { text: "妯娌 (ㄓㄡˊ ㄌㄧˇ)", isCorrect: true },
+                    { text: "連襟 (ㄌㄧㄢˊ ㄐㄧㄣ)", isCorrect: false },
+                    { text: "姑嫂 (ㄍㄨ ㄙㄠˇ)", isCorrect: false }
+                ],
+                explanation: "沒錯！兄弟的老婆們，因姻親關係，她們彼此會變成「妯娌」的關係。非常專業！"
+            },
+            {
+                q: "當「女生的老公們」因為彼此妻子的姊妹關係相聚，他們之間稱為什麼關係？",
+                options: [
+                    { text: "連襟 (ㄌㄧㄢˊ ㄐㄧㄣ)", isCorrect: true },
+                    { text: "妯娌 (ㄓㄡˊ ㄌㄧˇ)", isCorrect: false },
+                    { text: "兄弟 (ㄒㄧ think ㄉㄧˋ)", isCorrect: false }
+                ],
+                explanation: "答對了！姊妹的老公們，因為姻親關係，他們彼此會變成「連襟」的關係。這兩個詞在傳統稱謂裡非常有學問喔！"
+            },
+            {
+                q: "泰雅族傳統中不分內外，將「爺爺、外公」通稱為 yatas，「奶奶、外婆」通稱為 yaki'，這反映了什麼重要態度？",
+                options: [
+                    { text: "兩邊都是同等重要的家人，沒有內外之分！", isCorrect: true },
+                    { text: "名字太難記了，所以偷懶用同一個", isCorrect: false },
+                    { text: "因為他們大家都住在同一間屋子裡", isCorrect: false }
+                ],
+                explanation: "非常正確！教育部現在推行男女平等觀念，也鼓勵大家統稱阿公、阿嬤不分內外，這點在傳統泰雅族語中早就達成了，非常具有現代性別平權與家族和諧智慧！"
+            },
+            {
+                q: "泰雅族將「伯父、叔叔、舅舅、姑丈、姨丈」全都統稱為 mama，背後溫暖的原因是什麼？",
+                options: [
+                    { text: "因為在大家庭中，所有的長輩都像爸爸一樣愛護、照顧我們！", isCorrect: true },
+                    { text: "因為泰雅族不喜歡細分稱謂", isCorrect: false },
+                    { text: "因為這些人長得都很像", isCorrect: false }
+                ],
+                explanation: "太棒了！泰雅族認為「都是家人，所以不用分得太細」。每位男性長輩都跟爸爸（yaba'）一樣，親如爸爸，因此用 mama 來稱呼，充滿了家族的和諧與愛。"
+            },
+            {
+                q: "雖然姻親關係的親人（如姑丈、嬸嬸）和我們沒有直接血緣關係，但他們對我們家庭有什麼重要性？",
+                options: [
+                    { text: "帶來了不同的家庭文化，讓我們的大家庭更壯大、更有愛！", isCorrect: true },
+                    { text: "沒有任何關係，像陌生人一樣", isCorrect: false },
+                    { text: "只是節日才會見面的客人而已", isCorrect: false }
+                ],
+                explanation: "太讚了！姻親關係雖然沒有直接的血緣，但他們加入後，建構起整張熱鬧溫暖的家族網，能讓我們家更有力量、更壯大！"
+            }
+        ];
+        let l3Index = 0;
+
+        // 3. 遊戲流程控制
+        function updateProgress() {
+            const progressBar = document.getElementById('progress-bar');
+            const scoreDisplay = document.getElementById('score-display');
+            const stageText = document.getElementById('current-stage-text');
+
+            scoreDisplay.textContent = `得分: ${score}`;
+
+            if (currentStage === 0) {
+                progressBar.style.width = '0%';
+                stageText.textContent = '準備啟航';
+            } else if (currentStage === 1) {
+                const percent = Math.floor((l1Index / level1Data.length) * 33);
+                progressBar.style.width = `${percent}%`;
+                stageText.textContent = `關卡 1: ${l1Index}/${level1Data.length}`;
+            } else if (currentStage === 2) {
+                const percent = 33 + Math.floor((l2MatchedCount / level2Data.length) * 33);
+                progressBar.style.width = `${percent}%`;
+                stageText.textContent = `關卡 2: ${l2MatchedCount}/${level2Data.length}`;
+            } else if (currentStage === 3) {
+                const percent = 66 + Math.floor((l3Index / level3Questions.length) * 34);
+                progressBar.style.width = `${percent}%`;
+                stageText.textContent = `關卡 3: ${l3Index}/${level3Questions.length}`;
+            } else if (currentStage === 4) {
+                progressBar.style.width = '100%';
+                stageText.textContent = '大功告成！';
+            }
+        }
+
+        function showScreen(screenId) {
+            // 隱藏所有畫面
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-level1').classList.add('hidden');
+            document.getElementById('screen-level2').classList.add('hidden');
+            document.getElementById('screen-level3').classList.add('hidden');
+            document.getElementById('screen-end').classList.add('hidden');
+
+            // 顯示指定畫面
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        // 開始按鈕
+        function startGame() {
+            playSound('click');
+            // 解鎖 AudioContext (iOS / Safari 需要用戶主動點擊)
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            currentStage = 1;
+            score = 0;
+            accuracyStats = { totalAsked: 0, correctCount: 0 };
+            l1Index = 0;
+            // 隨機打亂關卡一數據
+            l1Shuffled = [...level1Data].sort(() => Math.random() - 0.5);
+            
+            showScreen('screen-level1');
+            updateProgress();
+            renderL1Card();
+        }
+
+        // 自定義彈窗，用於故事跟文化解說
+        function showModal(title, msg, icon = "💡") {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = msg;
+            document.getElementById('modal-icon').textContent = icon;
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            playSound('click');
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        /* ==================== 關卡一邏輯：血緣與姻親分類 ==================== */
+        function renderL1Card() {
+            const container = document.getElementById('l1-card-container');
+            const tipEl = document.getElementById('l1-feedback-tip');
+            
+            if (l1Index >= l1Shuffled.length) {
+                // 第一關結束
+                playSound('complete');
+                showModal("關卡一完成！", "你成功幫所有的親戚卡片找到正確的家了！接著我們要去探索神祕的「泰雅族家族語稱謂」囉！", "🏹");
+                currentStage = 2;
+                initLevel2();
+                return;
+            }
+
+            const currentCard = l1Shuffled[l1Index];
+            
+            // 漸入動畫
+            container.style.opacity = 0;
+            container.style.transform = "scale(0.9)";
+            
+            setTimeout(() => {
+                container.innerHTML = `
+                    <div class="bg-gradient-to-br from-yellow-50 to-amber-100 border-4 border-amber-800 rounded-3xl p-6 shadow-xl flex flex-col items-center justify-center text-center">
+                        <span class="text-xs font-bold text-amber-800 bg-amber-200 px-3 py-1 rounded-full mb-2">誰是我的家人？</span>
+                        <h4 class="text-4xl font-extrabold text-amber-950 tracking-wider mb-2">${currentCard.name}</h4>
+                        <p class="text-xs text-amber-700 bg-white/70 px-4 py-1.5 rounded-xl border border-amber-300">
+                            親密身分：${currentCard.relation}
+                        </p>
+                    </div>
+                `;
+                container.style.opacity = 1;
+                container.style.transform = "scale(1)";
+                
+                // 顯示一般指引
+                tipEl.className = "mt-4 p-2 bg-yellow-50 text-yellow-900 rounded-lg text-center text-xs border border-yellow-200";
+                tipEl.innerHTML = `請選擇 <strong>${currentCard.name}</strong> 屬於哪個關係呢？`;
+            }, 150);
+        }
+
+        function classifyL1(userChoice) {
+            const currentCard = l1Shuffled[l1Index];
+            const isCorrect = currentCard.type === userChoice;
+            const container = document.getElementById('l1-card-container');
+            const tipEl = document.getElementById('l1-feedback-tip');
+            
+            accuracyStats.totalAsked++;
+
+            if (isCorrect) {
+                playSound('correct');
+                score += 10;
+                accuracyStats.correctCount++;
+                
+                // 答對動畫與回饋
+                container.classList.add('correct-pulse');
+                tipEl.className = "mt-4 p-2 bg-green-100 text-green-900 rounded-lg text-center text-xs border border-green-300 font-bold";
+                tipEl.innerHTML = `👍 答對了！ ${currentCard.hint}`;
+                
+                setTimeout(() => {
+                    container.classList.remove('correct-pulse');
+                    l1Index++;
+                    updateProgress();
+                    renderL1Card();
+                }, 2200); // 給予足夠時間讓學童閱讀學習提示
+            } else {
+                playSound('wrong');
+                container.classList.add('wrong-shake');
+                tipEl.className = "mt-4 p-2 bg-red-100 text-red-900 rounded-lg text-center text-xs border border-red-300 font-bold";
+                tipEl.innerHTML = `再想想看喔！${currentCard.name} 是「${currentCard.relation}」喔！`;
+                
+                setTimeout(() => {
+                    container.classList.remove('wrong-shake');
+                }, 500);
+            }
+        }
+
+        /* ==================== 關卡二邏輯：泰雅語大連線 ==================== */
+        function initLevel2() {
+            showScreen('screen-level2');
+            l2SelectedLeft = null;
+            l2SelectedRight = null;
+            l2MatchedCount = 0;
+            updateProgress();
+
+            // 打亂左右兩欄
+            const leftData = [...level2Data].sort(() => Math.random() - 0.5);
+            const rightData = [...level2Data].sort(() => Math.random() - 0.5);
+
+            renderL2Columns(leftData, rightData);
+        }
+
+        function renderL2Columns(leftData, rightData) {
+            const leftCol = document.getElementById('l2-left-col');
+            const rightCol = document.getElementById('l2-right-col');
+
+            leftCol.innerHTML = '';
+            rightCol.innerHTML = '';
+
+            leftData.forEach(item => {
+                const btn = document.createElement('button');
+                btn.id = `l2-left-${item.id}`;
+                btn.className = "w-full text-left bg-white hover:bg-red-50 border-2 border-gray-300 rounded-xl p-3 flex flex-col justify-between transition-all active:scale-95 text-xs sm:text-sm";
+                btn.innerHTML = `
+                    <span class="text-red-700 font-black tracking-wide">${item.atayal}</span>
+                    <span class="text-[10px] text-gray-400 mt-1">點選配對 ➔</span>
+                `;
+                btn.onclick = () => selectL2Card('left', item.id);
+                leftCol.appendChild(btn);
+            });
+
+            rightData.forEach(item => {
+                const btn = document.createElement('button');
+                btn.id = `l2-right-${item.id}`;
+                btn.className = "w-full text-left bg-white hover:bg-amber-50 border-2 border-gray-300 rounded-xl p-3 flex flex-col justify-between transition-all active:scale-95 text-xs sm:text-sm";
+                btn.innerHTML = `
+                    <span class="text-gray-800 font-bold">${item.chinese}</span>
+                    <span class="text-[10px] text-amber-600 mt-1">點選配對 ➔</span>
+                `;
+                btn.onclick = () => selectL2Card('right', item.id);
+                rightCol.appendChild(btn);
+            });
+        }
+
+        function selectL2Card(side, id) {
+            playSound('click');
+            
+            if (side === 'left') {
+                // 如果已經有選過的左邊，清除樣式
+                if (l2SelectedLeft) {
+                    const prevBtn = document.getElementById(`l2-left-${l2SelectedLeft}`);
+                    if (prevBtn) prevBtn.classList.remove('border-red-600', 'bg-red-50', 'ring-2', 'ring-red-400');
+                }
+                
+                l2SelectedLeft = id;
+                const btn = document.getElementById(`l2-left-${id}`);
+                btn.classList.add('border-red-600', 'bg-red-50', 'ring-2', 'ring-red-400');
+            } else {
+                // 如果已經有選過的右邊，清除樣式
+                if (l2SelectedRight) {
+                    const prevBtn = document.getElementById(`l2-right-${l2SelectedRight}`);
+                    if (prevBtn) prevBtn.classList.remove('border-amber-600', 'bg-amber-50', 'ring-2', 'ring-amber-400');
+                }
+                
+                l2SelectedRight = id;
+                const btn = document.getElementById(`l2-right-${id}`);
+                btn.classList.add('border-amber-600', 'bg-amber-50', 'ring-2', 'ring-amber-400');
+            }
+
+            // 檢查是否配對成功
+            if (l2SelectedLeft && l2SelectedRight) {
+                accuracyStats.totalAsked++;
+                if (l2SelectedLeft === l2SelectedRight) {
+                    // 答對了！
+                    playSound('correct');
+                    score += 15;
+                    accuracyStats.correctCount++;
+                    l2MatchedCount++;
+                    
+                    const leftBtn = document.getElementById(`l2-left-${l2SelectedLeft}`);
+                    const rightBtn = document.getElementById(`l2-right-${l2SelectedRight}`);
+                    
+                    // 變更為成功樣式並禁用
+                    const matchItem = level2Data.find(item => item.id === l2SelectedLeft);
+                    
+                    [leftBtn, rightBtn].forEach(btn => {
+                        btn.className = "w-full text-left bg-green-50 border-2 border-green-500 rounded-xl p-3 flex flex-col justify-between transition-all pointer-events-none text-xs sm:text-sm";
+                    });
+                    
+                    leftBtn.innerHTML = `<span class="text-green-800 font-black">✓ ${matchItem.atayal}</span>`;
+                    rightBtn.innerHTML = `
+                        <span class="text-green-800 font-bold">${matchItem.chinese}</span>
+                        <span class="text-[9px] text-green-600 mt-1 leading-tight">${matchItem.desc}</span>
+                    `;
+
+                    // 清空暫存
+                    l2SelectedLeft = null;
+                    l2SelectedRight = null;
+                    updateProgress();
+
+                    // 檢查是否通關
+                    if (l2MatchedCount === level2Data.length) {
+                        setTimeout(() => {
+                            playSound('complete');
+                            showModal("文化關卡大成功！", "太棒了！你了解了泰雅族不分內外的家庭智慧。接著，挑戰最後一關，爭奪「家族智慧王」吧！", "🏔️");
+                            currentStage = 3;
+                            initLevel3();
+                        }, 1200);
+                    }
+                } else {
+                    // 配對失敗
+                    playSound('wrong');
+                    const leftBtn = document.getElementById(`l2-left-${l2SelectedLeft}`);
+                    const rightBtn = document.getElementById(`l2-right-${l2SelectedRight}`);
+                    
+                    [leftBtn, rightBtn].forEach(btn => {
+                        btn.classList.add('wrong-shake', 'border-red-500', 'bg-red-100');
+                    });
+
+                    setTimeout(() => {
+                        [leftBtn, rightBtn].forEach(btn => {
+                            btn.classList.remove('wrong-shake', 'border-red-500', 'bg-red-100', 'border-red-600', 'bg-red-50', 'ring-2', 'ring-red-400', 'border-amber-600', 'bg-amber-50', 'ring-2', 'ring-amber-400');
+                        });
+                        l2SelectedLeft = null;
+                        l2SelectedRight = null;
+                    }, 800);
+                }
+            }
+        }
+
+        /* ==================== 關卡三邏輯：家族智慧王 ==================== */
+        function initLevel3() {
+            showScreen('screen-level3');
+            l3Index = 0;
+            renderL3Question();
+        }
+
+        function renderL3Question() {
+            updateProgress();
+            
+            // 隱藏解析面板
+            document.getElementById('l3-explanation').classList.add('hidden');
+            
+            if (l3Index >= level3Questions.length) {
+                // 三關全部結束，進到結算畫面
+                playSound('complete');
+                showScreen('screen-end');
+                currentStage = 4;
+                updateProgress();
+                renderEndScreen();
+                return;
+            }
+
+            const currentQ = level3Questions[l3Index];
+            document.getElementById('l3-question-text').innerHTML = `
+                <span class="text-red-700 font-extrabold mr-1">Q${l3Index+1}.</span>
+                ${currentQ.q}
+            `;
+
+            const optionsContainer = document.getElementById('l3-options-container');
+            optionsContainer.innerHTML = '';
+            optionsContainer.style.pointerEvents = 'auto'; // 啟用點擊
+
+            currentQ.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left bg-white hover:bg-gray-50 border-2 border-gray-300 rounded-2xl p-4 transition-all active:scale-95 text-xs sm:text-sm font-bold flex items-center gap-3 shadow-sm";
+                btn.innerHTML = `
+                    <span class="w-6 h-6 flex items-center justify-center bg-gray-100 border border-gray-300 rounded-full text-xs font-black text-gray-600">${idx+1}</span>
+                    <span>${opt.text}</span>
+                `;
+                btn.onclick = () => selectL3Option(opt, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectL3Option(option, btnElement) {
+            const currentQ = level3Questions[l3Index];
+            const optionsContainer = document.getElementById('l3-options-container');
+            
+            // 禁用其餘選項點擊
+            optionsContainer.style.pointerEvents = 'none';
+            accuracyStats.totalAsked++;
+
+            if (option.isCorrect) {
+                playSound('correct');
+                score += 20;
+                accuracyStats.correctCount++;
+
+                btnElement.className = "w-full text-left bg-green-50 border-2 border-green-500 rounded-2xl p-4 text-xs sm:text-sm font-bold flex items-center gap-3 shadow-md text-green-900";
+                btnElement.querySelector('span').className = "w-6 h-6 flex items-center justify-center bg-green-500 rounded-full text-xs font-black text-white";
+
+                // 顯示答對解析
+                showL3Explanation(true, currentQ.explanation);
+            } else {
+                playSound('wrong');
+                btnElement.className = "w-full text-left bg-red-50 border-2 border-red-500 rounded-2xl p-4 text-xs sm:text-sm font-bold flex items-center gap-3 shadow-sm text-red-900 wrong-shake";
+                btnElement.querySelector('span').className = "w-6 h-6 flex items-center justify-center bg-red-500 rounded-full text-xs font-black text-white";
+
+                // 標記正確答案
+                const correctIdx = currentQ.options.findIndex(o => o.isCorrect);
+                const correctBtn = optionsContainer.children[correctIdx];
+                setTimeout(() => {
+                    correctBtn.className = "w-full text-left bg-green-50 border-2 border-green-500 rounded-2xl p-4 text-xs sm:text-sm font-bold flex items-center gap-3 shadow-sm text-green-900";
+                    correctBtn.querySelector('span').className = "w-6 h-6 flex items-center justify-center bg-green-500 rounded-full text-xs font-black text-white";
+                }, 400);
+
+                // 顯示答錯解析
+                showL3Explanation(false, currentQ.explanation);
+            }
+        }
+
+        function showL3Explanation(isCorrect, text) {
+            const expPanel = document.getElementById('l3-explanation');
+            const expTitle = document.getElementById('l3-explanation-title');
+            const expText = document.getElementById('l3-explanation-text');
+
+            expPanel.classList.remove('hidden');
+            if (isCorrect) {
+                expTitle.textContent = "🎉 恭喜你，答對了！";
+                expTitle.className = "font-black text-green-800 text-sm mb-1";
+            } else {
+                expTitle.textContent = "💡 哎呀！答錯了，不過別氣餒！";
+                expTitle.className = "font-black text-amber-800 text-sm mb-1";
+            }
+            expText.textContent = text;
+        }
+
+        function nextL3Question() {
+            playSound('click');
+            l3Index++;
+            renderL3Question();
+        }
+
+        /* ==================== 結算畫面與重新開始 ==================== */
+        function renderEndScreen() {
+            showScreen('screen-end');
+            
+            // 計算答對率
+            const total = accuracyStats.totalAsked || 1;
+            const rate = Math.round((accuracyStats.correctCount / total) * 100);
+
+            document.getElementById('end-score').textContent = `${score} 分`;
+            document.getElementById('end-accuracy').textContent = `${rate}% (共回答 ${total} 次)`;
+        }
+
+        function resetGame() {
+            playSound('click');
+            currentStage = 0;
+            score = 0;
+            l1Index = 0;
+            l2MatchedCount = 0;
+            l3Index = 0;
+            showScreen('screen-start');
+            updateProgress();
+        }
+
+        // 初始化
+        window.onload = function() {
+            updateProgress();
+        }
+    </script>
+</body>
+</html>
